@@ -1,0 +1,604 @@
+{
+  "enabled": {
+    "description": "启用群聊关注点与公告助手",
+    "type": "bool",
+    "default": true
+  },
+  "profiles": {
+    "description": "参与记录的群和各群独立的设置",
+    "type": "template_list",
+    "default": [],
+    "templates": {
+      "game_community": {
+        "name": "游戏社群",
+        "items": {
+          "group_key": {
+            "description": "群标识（唯一，建群配置后保留）",
+            "type": "string",
+            "default": ""
+          },
+          "display_name": {
+            "description": "群显示名称",
+            "type": "string",
+            "default": ""
+          },
+          "group_umo": {
+            "description": "群会话 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "domain_context": {
+            "description": "群的讨论范围",
+            "type": "text",
+            "default": "玩家讨论游戏体验、版本和建议"
+          },
+          "entity_label": {
+            "description": "实体字段名",
+            "type": "string",
+            "default": "角色或模块"
+          },
+          "version_label": {
+            "description": "版本字段名，留空省略",
+            "type": "string",
+            "default": "游戏版本"
+          },
+          "notices_enabled": {
+            "description": "收录公告",
+            "type": "bool",
+            "default": true
+          },
+          "authority_sender_ids": {
+            "description": "群内公告发布者 ID",
+            "type": "list",
+            "default": []
+          },
+          "notice_triggers": {
+            "description": "公告前缀",
+            "type": "list",
+            "default": [
+              "#公告",
+              "【公告】",
+              "[公告]"
+            ]
+          },
+          "notice_criteria": {
+            "description": "公告识别标准",
+            "type": "text",
+            "default": "权威发布者明确公布的、对全群有效的更新或决定。"
+          },
+          "kb_name": {
+            "description": "专属公告知识库，留空只存本地",
+            "type": "string",
+            "default": ""
+          },
+          "embedding_provider_id": {
+            "description": "创建知识库时使用的向量模型",
+            "type": "string",
+            "default": ""
+          },
+          "llm_provider_id": {
+            "description": "分类模型，留空使用群当前模型",
+            "type": "string",
+            "default": ""
+          },
+          "debounce_sec": {
+            "description": "同一成员连续消息合并秒数",
+            "type": "float",
+            "default": 7.0
+          },
+          "manager_umos": {
+            "description": "可管理本群的私聊 UMO",
+            "type": "list",
+            "default": []
+          },
+          "digest_enabled": {
+            "description": "启用日报",
+            "type": "bool",
+            "default": false
+          },
+          "daily_report_time": {
+            "description": "日报时间 HH:MM",
+            "type": "string",
+            "default": "22:00"
+          },
+          "daily_report_timezone": {
+            "description": "日报 IANA 时区",
+            "type": "string",
+            "default": "America/New_York"
+          },
+          "daily_report_target_umo": {
+            "description": "日报接收人私聊 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "fallback_alert_umo": {
+            "description": "发送异常时的兜底私聊 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "skip_push_if_empty": {
+            "description": "无新记录时跳过推送",
+            "type": "bool",
+            "default": true
+          },
+          "max_digest_chars": {
+            "description": "每条日报最大字符数",
+            "type": "int",
+            "default": 1400
+          },
+          "use_markdown": {
+            "description": "使用 Markdown 排版",
+            "type": "bool",
+            "default": false
+          },
+          "watch_topics": {
+            "type": "template_list",
+            "description": "本群关注点",
+            "default": [
+              {
+                "__template_key": "topic",
+                "key": "bug",
+                "label": "故障",
+                "description": "可定位的异常、错误或与预期不符的行为",
+                "statuses": [
+                  "open",
+                  "resolved",
+                  "wontfix"
+                ],
+                "default_status": "open",
+                "auto_resolve_on_notice": true
+              },
+              {
+                "__template_key": "topic",
+                "key": "feature",
+                "label": "建议",
+                "description": "关于新增、改进或调整功能的具体建议",
+                "statuses": [
+                  "open",
+                  "accepted",
+                  "implemented",
+                  "wontfix"
+                ],
+                "default_status": "open",
+                "auto_resolve_on_notice": false
+              }
+            ],
+            "templates": {
+              "topic": {
+                "name": "关注点",
+                "items": {
+                  "key": {
+                    "description": "关注点标识（如 faq）",
+                    "type": "string",
+                    "default": ""
+                  },
+                  "label": {
+                    "description": "显示名称",
+                    "type": "string",
+                    "default": ""
+                  },
+                  "description": {
+                    "description": "哪些消息应归入这个关注点",
+                    "type": "text",
+                    "default": ""
+                  },
+                  "statuses": {
+                    "description": "可用状态，使用短标识",
+                    "type": "list",
+                    "default": [
+                      "open",
+                      "archived"
+                    ]
+                  },
+                  "default_status": {
+                    "description": "新记录的状态",
+                    "type": "string",
+                    "default": "open"
+                  },
+                  "auto_resolve_on_notice": {
+                    "description": "已发布的公告可以关闭此类记录",
+                    "type": "bool",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "software_feedback": {
+        "name": "软件反馈群",
+        "items": {
+          "group_key": {
+            "description": "群标识（唯一，建群配置后保留）",
+            "type": "string",
+            "default": ""
+          },
+          "display_name": {
+            "description": "群显示名称",
+            "type": "string",
+            "default": ""
+          },
+          "group_umo": {
+            "description": "群会话 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "domain_context": {
+            "description": "群的讨论范围",
+            "type": "text",
+            "default": "用户反馈软件使用问题和改进建议"
+          },
+          "entity_label": {
+            "description": "实体字段名",
+            "type": "string",
+            "default": "模块或平台"
+          },
+          "version_label": {
+            "description": "版本字段名，留空省略",
+            "type": "string",
+            "default": "软件版本"
+          },
+          "notices_enabled": {
+            "description": "收录公告",
+            "type": "bool",
+            "default": true
+          },
+          "authority_sender_ids": {
+            "description": "群内公告发布者 ID",
+            "type": "list",
+            "default": []
+          },
+          "notice_triggers": {
+            "description": "公告前缀",
+            "type": "list",
+            "default": [
+              "#公告",
+              "【公告】",
+              "[公告]"
+            ]
+          },
+          "notice_criteria": {
+            "description": "公告识别标准",
+            "type": "text",
+            "default": "权威发布者明确公布的、对全群有效的更新或决定。"
+          },
+          "kb_name": {
+            "description": "专属公告知识库，留空只存本地",
+            "type": "string",
+            "default": ""
+          },
+          "embedding_provider_id": {
+            "description": "创建知识库时使用的向量模型",
+            "type": "string",
+            "default": ""
+          },
+          "llm_provider_id": {
+            "description": "分类模型，留空使用群当前模型",
+            "type": "string",
+            "default": ""
+          },
+          "debounce_sec": {
+            "description": "同一成员连续消息合并秒数",
+            "type": "float",
+            "default": 7.0
+          },
+          "manager_umos": {
+            "description": "可管理本群的私聊 UMO",
+            "type": "list",
+            "default": []
+          },
+          "digest_enabled": {
+            "description": "启用日报",
+            "type": "bool",
+            "default": false
+          },
+          "daily_report_time": {
+            "description": "日报时间 HH:MM",
+            "type": "string",
+            "default": "22:00"
+          },
+          "daily_report_timezone": {
+            "description": "日报 IANA 时区",
+            "type": "string",
+            "default": "America/New_York"
+          },
+          "daily_report_target_umo": {
+            "description": "日报接收人私聊 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "fallback_alert_umo": {
+            "description": "发送异常时的兜底私聊 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "skip_push_if_empty": {
+            "description": "无新记录时跳过推送",
+            "type": "bool",
+            "default": true
+          },
+          "max_digest_chars": {
+            "description": "每条日报最大字符数",
+            "type": "int",
+            "default": 1400
+          },
+          "use_markdown": {
+            "description": "使用 Markdown 排版",
+            "type": "bool",
+            "default": false
+          },
+          "watch_topics": {
+            "type": "template_list",
+            "description": "本群关注点",
+            "default": [
+              {
+                "__template_key": "topic",
+                "key": "bug",
+                "label": "故障",
+                "description": "可定位的异常、错误或与预期不符的行为",
+                "statuses": [
+                  "open",
+                  "resolved",
+                  "wontfix"
+                ],
+                "default_status": "open",
+                "auto_resolve_on_notice": true
+              },
+              {
+                "__template_key": "topic",
+                "key": "feature",
+                "label": "建议",
+                "description": "关于新增、改进或调整功能的具体建议",
+                "statuses": [
+                  "open",
+                  "accepted",
+                  "implemented",
+                  "wontfix"
+                ],
+                "default_status": "open",
+                "auto_resolve_on_notice": false
+              },
+              {
+                "__template_key": "topic",
+                "key": "ux_doc",
+                "label": "体验与文档",
+                "description": "难懂的操作、界面文案、教程或文档缺漏",
+                "statuses": [
+                  "open",
+                  "replied",
+                  "archived"
+                ],
+                "default_status": "open",
+                "auto_resolve_on_notice": false
+              }
+            ],
+            "templates": {
+              "topic": {
+                "name": "关注点",
+                "items": {
+                  "key": {
+                    "description": "关注点标识（如 faq）",
+                    "type": "string",
+                    "default": ""
+                  },
+                  "label": {
+                    "description": "显示名称",
+                    "type": "string",
+                    "default": ""
+                  },
+                  "description": {
+                    "description": "哪些消息应归入这个关注点",
+                    "type": "text",
+                    "default": ""
+                  },
+                  "statuses": {
+                    "description": "可用状态，使用短标识",
+                    "type": "list",
+                    "default": [
+                      "open",
+                      "archived"
+                    ]
+                  },
+                  "default_status": {
+                    "description": "新记录的状态",
+                    "type": "string",
+                    "default": "open"
+                  },
+                  "auto_resolve_on_notice": {
+                    "description": "已发布的公告可以关闭此类记录",
+                    "type": "bool",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "custom_watch": {
+        "name": "自定义社群",
+        "items": {
+          "group_key": {
+            "description": "群标识（唯一，建群配置后保留）",
+            "type": "string",
+            "default": ""
+          },
+          "display_name": {
+            "description": "群显示名称",
+            "type": "string",
+            "default": ""
+          },
+          "group_umo": {
+            "description": "群会话 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "domain_context": {
+            "description": "群的讨论范围",
+            "type": "text",
+            "default": ""
+          },
+          "entity_label": {
+            "description": "实体字段名",
+            "type": "string",
+            "default": "主题"
+          },
+          "version_label": {
+            "description": "版本字段名，留空省略",
+            "type": "string",
+            "default": ""
+          },
+          "notices_enabled": {
+            "description": "收录公告",
+            "type": "bool",
+            "default": true
+          },
+          "authority_sender_ids": {
+            "description": "群内公告发布者 ID",
+            "type": "list",
+            "default": []
+          },
+          "notice_triggers": {
+            "description": "公告前缀",
+            "type": "list",
+            "default": [
+              "#公告",
+              "【公告】",
+              "[公告]"
+            ]
+          },
+          "notice_criteria": {
+            "description": "公告识别标准",
+            "type": "text",
+            "default": "权威发布者明确公布的、对全群有效的更新或决定。"
+          },
+          "kb_name": {
+            "description": "专属公告知识库，留空只存本地",
+            "type": "string",
+            "default": ""
+          },
+          "embedding_provider_id": {
+            "description": "创建知识库时使用的向量模型",
+            "type": "string",
+            "default": ""
+          },
+          "llm_provider_id": {
+            "description": "分类模型，留空使用群当前模型",
+            "type": "string",
+            "default": ""
+          },
+          "debounce_sec": {
+            "description": "同一成员连续消息合并秒数",
+            "type": "float",
+            "default": 7.0
+          },
+          "manager_umos": {
+            "description": "可管理本群的私聊 UMO",
+            "type": "list",
+            "default": []
+          },
+          "digest_enabled": {
+            "description": "启用日报",
+            "type": "bool",
+            "default": false
+          },
+          "daily_report_time": {
+            "description": "日报时间 HH:MM",
+            "type": "string",
+            "default": "22:00"
+          },
+          "daily_report_timezone": {
+            "description": "日报 IANA 时区",
+            "type": "string",
+            "default": "America/New_York"
+          },
+          "daily_report_target_umo": {
+            "description": "日报接收人私聊 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "fallback_alert_umo": {
+            "description": "发送异常时的兜底私聊 UMO",
+            "type": "string",
+            "default": ""
+          },
+          "skip_push_if_empty": {
+            "description": "无新记录时跳过推送",
+            "type": "bool",
+            "default": true
+          },
+          "max_digest_chars": {
+            "description": "每条日报最大字符数",
+            "type": "int",
+            "default": 1400
+          },
+          "use_markdown": {
+            "description": "使用 Markdown 排版",
+            "type": "bool",
+            "default": false
+          },
+          "watch_topics": {
+            "type": "template_list",
+            "description": "本群关注点",
+            "default": [
+              {
+                "__template_key": "topic",
+                "key": "idea",
+                "label": "想法",
+                "description": "群成员提出的、值得跟进的具体想法",
+                "statuses": [
+                  "open",
+                  "replied",
+                  "archived"
+                ],
+                "default_status": "open",
+                "auto_resolve_on_notice": false
+              }
+            ],
+            "templates": {
+              "topic": {
+                "name": "关注点",
+                "items": {
+                  "key": {
+                    "description": "关注点标识（如 faq）",
+                    "type": "string",
+                    "default": ""
+                  },
+                  "label": {
+                    "description": "显示名称",
+                    "type": "string",
+                    "default": ""
+                  },
+                  "description": {
+                    "description": "哪些消息应归入这个关注点",
+                    "type": "text",
+                    "default": ""
+                  },
+                  "statuses": {
+                    "description": "可用状态，使用短标识",
+                    "type": "list",
+                    "default": [
+                      "open",
+                      "archived"
+                    ]
+                  },
+                  "default_status": {
+                    "description": "新记录的状态",
+                    "type": "string",
+                    "default": "open"
+                  },
+                  "auto_resolve_on_notice": {
+                    "description": "已发布的公告可以关闭此类记录",
+                    "type": "bool",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
